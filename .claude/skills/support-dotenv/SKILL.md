@@ -76,6 +76,8 @@ $dotEnv->addRawKeys(['_PASSWORD', '_SECRET', 'DB_PORT']);  // suffix OR exact ke
 A key that is **already set in the process environment** (`getenv()` non-empty string) beats the
 value parsed from a file or string — symfony/vlucas standard. One check, one place:
 `Handler/ReadAmbientValue::__invoke(string $key): ?string`, injected into `LoadValuesFromRows`.
+- Only the environment of the process (`getenv($key, true)`, v1.6.4): request headers (`HTTP_*` under
+  php-fpm), `fastcgi_param` and Apache `SetEnv` neither override a value nor resolve `${VAR}`.
 - Applies to `loadPublic`/`loadPrivate`/`*FromString` and every include cascade level.
 - The ambient value runs through the same cast chain, raw-key exemption and VariableRegistry write
   (so `${VAR}` sees the winner). Empty env value (`KEY=`) = not set → file value applies.
