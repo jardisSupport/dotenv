@@ -9,6 +9,9 @@ namespace JardisSupport\DotEnv\Handler;
  * the one parsed from a .env file or string. A key is ambient when getenv() returns a non-empty
  * string and the key is not listed in the JARDIS_DOTENV_VARS marker — that marker names the keys
  * this library published itself, which are file values and therefore never treated as ambient.
+ *
+ * Only the environment of the process counts (`local_only`): under php-fpm a plain getenv() also
+ * returns the request, so the header `Base-Url: x` would win as HTTP_BASE_URL.
  */
 class ReadAmbientValue
 {
@@ -21,7 +24,7 @@ class ReadAmbientValue
             return null;
         }
 
-        $value = getenv($key);
+        $value = getenv($key, true);
 
         return is_string($value) && $value !== '' ? $value : null;
     }

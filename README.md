@@ -123,6 +123,12 @@ against the winner.
 `DB_HOST=` counts as not set and the file value applies, consistent with how this library treats
 empty values elsewhere.
 
+**Request headers never count.** Under php-fpm a plain `getenv()` also returns the variables of the
+request, so a client sending `Base-Url: x` could override `HTTP_BASE_URL` before 1.6.4. Only the
+environment of the process itself is read now. Values that exist only per request, such as
+`fastcgi_param` in nginx or `SetEnv` in Apache, are therefore no longer an override either: set them
+in the environment of the process or in the `env[...]` list of the php-fpm pool.
+
 **`_FILE` secrets.** If the **resolved** key is set in the environment, it wins and the secret file
 is never read — a missing `DB_PASSWORD_FILE` target raises no exception when `DB_PASSWORD` already
 comes from the environment:

@@ -6,6 +6,8 @@ namespace JardisSupport\DotEnv\Tests\Unit;
 
 use JardisSupport\DotEnv\DotEnv;
 use JardisSupport\DotEnv\Handler\ReadAmbientValue;
+use PHPUnit\Framework\Attributes\PreserveGlobalState;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -196,5 +198,22 @@ class DotEnvAmbientPrecedenceTest extends TestCase
     {
         putenv($key);
         unset($_ENV[$key], $_SERVER[$key]);
+    }
+
+    /** A request header under php-fpm is not the process environment: it neither overrides nor fills a key. */
+    #[RunInSeparateProcess]
+    #[PreserveGlobalState(false)]
+    public function testRequestHeaderIsNotTheProcessEnvironment(): void
+    {
+        require dirname(__DIR__) . '/fixtures/request-headers/getenv.php';
+
+        $configured = (new DotEnv())->loadPrivateFromString("HTTP_BASE_URL=https://api.example\n");
+        $referenced = (new DotEnv())->loadPrivateFromString("TARGET=\${HTTP_BASE_URL}\n");
+        putenv('DB_HOST=ambient');
+        $process = (new DotEnv())->loadPrivateFromString("DB_HOST=file\n");
+
+        self::assertSame('https://api.example', $configured['HTTP_BASE_URL']);
+        self::assertStringNotContainsString('attacker', (string) $referenced['TARGET']);
+        self::assertSame('ambient', $process['DB_HOST'], 'the process environment still wins');
     }
 }

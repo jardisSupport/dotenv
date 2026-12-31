@@ -7,6 +7,7 @@ namespace JardisSupport\DotEnv\Handler;
 /**
  * Central registry for resolved environment variable values.
  * Used by CastStringToValue for ${VAR} substitution in both public and private mode.
+ * Falls back to the environment of the process, never to request variables ({@see ReadAmbientValue}).
  */
 class VariableRegistry
 {
@@ -24,7 +25,7 @@ class VariableRegistry
             return $this->variables[$key];
         }
 
-        $envValue = getenv($key);
+        $envValue = getenv($key, true);
 
         return is_string($envValue) && $envValue !== '' ? $envValue : null;
     }
